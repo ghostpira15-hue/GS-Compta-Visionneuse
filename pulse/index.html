@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070b">
+<title>GS Compta PulseLock</title>
+<meta name="description" content="Comptabilité de terrain hors ligne : ventes, stocks, créances, dettes et statistiques, chiffrées sur l’appareil.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<div id="lock" class="hidden" aria-live="polite"></div>
+<div id="app" class="hidden">
+  <header class="top">
+    <button id="btnMenu" class="iconbtn" aria-label="Menu des rubriques"></button>
+    <div class="brand"><b>GS Compta <span>PulseLock</span></b><small>Nova Pulse</small></div>
+    <button id="btnSettings" class="iconbtn" aria-label="Paramètres"></button>
+    <button id="btnLock" class="iconbtn" aria-label="Verrouiller"></button>
+  </header>
+  <main id="view"></main>
+  <nav id="nav" class="bottom" aria-label="Navigation principale"></nav>
+</div>
+<div id="scrim" class="scrim"></div>
+<nav id="drawer" class="drawer" aria-label="Rubriques complémentaires"></nav>
+<noscript>JavaScript est requis.</noscript>
+</body>
+</html>
