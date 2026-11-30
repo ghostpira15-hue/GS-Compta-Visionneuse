@@ -22,7 +22,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - name: SDK Android (préinstallé sur ubuntu-latest)
+        run: echo "ANDROID_HOME=$ANDROID_HOME" && test -d "$ANDROID_HOME"
       - name: Tests du moteur métier
         run: ./gradlew :core:test --console=plain
       - name: Compilation de l'interface (aperçu bureau)
