@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône vectorielle : sphère Nova Pulse et cadenas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M0,0h108v108h-108z" android:fillColor="#05070B" />
+    <path android:pathData="M54,54m-34,0a34,34 0,1 1,68 0a34,34 0,1 1,-68 0">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="44" android:centerY="40" android:gradientRadius="44">
+                <item android:offset="0" android:color="#FFB9C8FF" />
+                <item android:offset="0.45" android:color="#FF6F5CE0" />
+                <item android:offset="1" android:color="#FF141228" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M45,52h18v14h-18z M48,52v-5a6,6 0,0 1,12 0v5" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>
