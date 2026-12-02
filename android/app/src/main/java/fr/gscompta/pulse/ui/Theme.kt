@@ -43,11 +43,11 @@ object Palettes {
     /** Graphite Nova : graphite profond, reflets bleu-violet-cuivre (identité d’origine, contrastes renforcés). */
     val GRAPHITE = Palette("graphite", "Graphite Nova", false,
         bg0 = Color(0xFF07090E), bg1 = Color(0xFF0D1119), sheet = Color(0xFF131A27),
-        glass = Nova.track, glass2 = Color(0x1CFFFFFF), edge = Color(0x24FFFFFF), edge2 = Color(0x38FFFFFF),
+        glass = Color(0x12FFFFFF), glass2 = Color(0x1CFFFFFF), edge = Color(0x24FFFFFF), edge2 = Color(0x38FFFFFF),
         text = Color(0xFFF5F7FB), muted = Color(0xFFB9C3D4), faint = Color(0xFF8F9AB0),
         blue = Color(0xFF6E9BFF), violet = Color(0xFFA884FF), copper = Color(0xFFE5A274), cyan = Color(0xFF6FDCFF),
         ok = Color(0xFF6BE3AA), warn = Color(0xFFF5C76E), bad = Color(0xFFFF8E95),
-        field = Color(0xFF0B0F17), bar = Color(0xF2121722), toast = Color(0xFA171E2C), divider = Color(0x1AFFFFFF), track = Color(0x1AFFFFFF), ghost = Nova.ghost,
+        field = Color(0xFF0B0F17), bar = Color(0xF2121722), toast = Color(0xFA171E2C), divider = Color(0x1AFFFFFF), track = Color(0x1AFFFFFF), ghost = Color(0x33FFFFFF),
         sphereCore = Color(0xF0151330), onSphere = Color(0xFFFFFFFF), onSphereMuted = Color(0xFFDCE3F5), onAccent = Color(0xFFFFFFFF))
 
     /** Onyx Or : verre noir et champagne, sobriété joaillière. */
