@@ -54,6 +54,8 @@ class MainActivity : ComponentActivity() {
         override fun lock() = vault.lock()
         override fun setSecureScreen(secure: Boolean) = this@MainActivity.secure(secure)
         override fun wipe() = vault.wipe()
+        override fun loadTheme(): String = getSharedPreferences("pulselock.ui", MODE_PRIVATE).getString("theme", "graphite") ?: "graphite"
+        override fun saveTheme(id: String) { getSharedPreferences("pulselock.ui", MODE_PRIVATE).edit().putString("theme", id).apply() }
         override fun exportBackup(state: State, passphrase: String) {
             lifecycleScope.launch {
                 pendingExport = withContext(Dispatchers.Default) { vault.exportBytes(state, passphrase) }

@@ -113,7 +113,8 @@ private fun cancelPaymentFlow(m: AppModel, p: Payment, a: Allocation) {
 @Composable private fun ReturnSheet(m: AppModel, sh: Sheet.ReturnForm) {
     val o = m.s.orders.first { it.id == sh.orderId }
     var pid by remember { mutableStateOf(o.lines.first().productId) }; var qty by remember { mutableStateOf("") }; var amount by remember { mutableStateOf("") }; var restock by remember { mutableStateOf(true) }
-    Text("Le retour réduit le chiffre d’affaires et le montant facturé. Un trop-perçu devient un acompte remboursable.", color = Nova.muted, fontSize = 13.sp)
+    Text("À utiliser quand un client vous rapporte tout ou partie d’une commande déjà livrée (produit abîmé, erreur de produit, annulation après livraison).", fontSize = 13.5.sp)
+    Text("Indiquez la quantité rendue et le montant que vous lui déduisez ou remboursez. Le chiffre d’affaires et le montant facturé baissent d’autant ; si la commande était déjà payée, le trop-perçu devient un acompte que vous pouvez rembourser depuis la fiche client. Cochez « Remettre en stock » si le produit est revendable.", color = Nova.muted, fontSize = 12.5.sp, modifier = Modifier.padding(top = 4.dp))
     Picker("Produit", o.lines.map { it.productId }.distinct().map { it to m.product(it).name }, pid) { pid = it }
     Field("Quantité (${m.product(pid).unit.base})", qty, numeric = true) { qty = it }
     Field("Montant déduit (€)", amount, numeric = true) { amount = it }
@@ -288,6 +289,8 @@ private fun cancelPaymentFlow(m: AppModel, p: Payment, a: Allocation) {
     val st = m.s.settings
     var date by remember { mutableStateOf(st.openingDate) }; var cash by remember { mutableStateOf(money(st.openingCash)) }; var bank by remember { mutableStateOf(money(st.openingBank)) }
     var lock by remember { mutableStateOf(st.autoLockMin.toString()) }; var neg by remember { mutableStateOf(st.allowNegativeStock) }; var shots by remember { mutableStateOf(st.allowScreenshots) }
+    Text("Thème d’affichage", fontSize = 12.sp, color = Nova.muted)
+    Seg(Palettes.ALL.map { it.name }, Palettes.ALL.indexOf(Nova.palette), Modifier.padding(top = 6.dp, bottom = 10.dp)) { m.setTheme(Palettes.ALL[it].id) }
     Field("Date d’ouverture (AAAA-MM-JJ)", date) { date = it }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Field("Espèces à l’ouverture (€)", cash, Modifier.weight(1f), numeric = true) { cash = it }; Field("Comptes à l’ouverture (€)", bank, Modifier.weight(1f), numeric = true) { bank = it } }
     Field("Verrouillage automatique (minutes)", lock, numeric = true) { lock = it }

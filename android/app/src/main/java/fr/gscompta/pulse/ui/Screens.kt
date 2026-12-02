@@ -57,9 +57,9 @@ fun AppModel.qtySummary(o: Order) = if (o.lines.size == 1) fmtQty(o.lines[0].qty
     BoxWithConstraints(Modifier.fillMaxWidth().height(360.dp)) {
         val w = maxWidth
         Sphere(186.dp, Modifier.align(Alignment.Center).offset(y = (-6).dp)) {
-            Text("ESPÈCES DISPONIBLES", fontSize = 10.5.sp, letterSpacing = 1.6.sp, color = Color(0xFFDFE6FF))
+            Text("ESPÈCES DISPONIBLES", fontSize = 10.5.sp, letterSpacing = 1.6.sp, color = Nova.onSphere)
             Text(eur(b.cash), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 3.dp))
-            Text("Aujourd’hui : +${eur(d.cashIn)} / −${eur(d.cashOut)}", fontSize = 10.5.sp, color = Color(0xFFCFD6EA), textAlign = TextAlign.Center)
+            Text("Aujourd’hui : +${eur(d.cashIn)} / −${eur(d.cashOut)}", fontSize = 10.5.sp, color = Nova.onSphereMuted, textAlign = TextAlign.Center)
         }
         Sphere(106.dp, Modifier.align(Alignment.TopStart), hue = -.2f, onClick = { m.go(Screen.CLIENTS) }) { SatText("Créances\nclients", eur(R.net)) }
         Sphere(106.dp, Modifier.align(Alignment.TopEnd), hue = .3f, onClick = { m.go(Screen.SUPPLIERS) }) { SatText("Dettes\nfournisseurs", eur(F.debt)) }
@@ -82,7 +82,7 @@ fun AppModel.qtySummary(o: Order) = if (o.lines.size == 1) fmtQty(o.lines[0].qty
     }
 }
 @Composable private fun SatText(l: String, v: String) {
-    Text(l, fontSize = 10.sp, color = Color(0xFFDFE6FF), textAlign = TextAlign.Center, lineHeight = 12.sp)
+    Text(l, fontSize = 10.sp, color = Nova.onSphere, textAlign = TextAlign.Center, lineHeight = 12.sp)
     Text(v, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 3.dp), maxLines = 1)
 }
 
@@ -281,7 +281,7 @@ fun fmtNum(x: Double): String = if (x == Math.floor(x)) x.toLong().toString() el
             Text(fmtQty(v.physical, p.unit), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
         }
         Text((p.category.ifBlank { "Sans catégorie" }) + " · stock physique", fontSize = 12.sp, color = Nova.faint)
-        Row(Modifier.fillMaxWidth().padding(vertical = 9.dp).height(7.dp).clip(RoundedCornerShape(6.dp)).background(Color(0x12FFFFFF))) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 9.dp).height(7.dp).clip(RoundedCornerShape(6.dp)).background(Nova.track)) {
             fun w(x: Double) = (maxOf(0.0, x) / base).toFloat()
             if (w(v.available) > 0) Box(Modifier.weight(w(v.available)).fillMaxHeight().background(Brush.horizontalGradient(listOf(Nova.blue, Nova.violet))))
             if (w(v.reserved) > 0) Box(Modifier.weight(w(v.reserved)).fillMaxHeight().background(Nova.copper))

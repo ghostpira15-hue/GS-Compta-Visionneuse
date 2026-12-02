@@ -109,12 +109,12 @@ import kotlinx.coroutines.launch
 @Composable private fun BottomBar(m: AppModel, modifier: Modifier) {
     val tabs = listOf(Screen.HOME to "home", Screen.JOURNAL to "journal", Screen.ADD to "plus", Screen.STOCKS to "box", Screen.STATS to "chart")
     Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xD1121620)).border(1.dp, Nova.edge, RoundedCornerShape(22.dp)).padding(vertical = 6.dp),
+        Row(Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(22.dp)).background(Nova.bar).border(1.dp, Nova.edge, RoundedCornerShape(22.dp)).padding(vertical = 6.dp),
             verticalAlignment = Alignment.Bottom) {
             tabs.forEach { (sc, icon) ->
                 val on = m.screen == sc
                 Column(Modifier.weight(1f).clickable { m.go(sc) }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (sc == Screen.ADD) Box(Modifier.offset(y = (-18).dp).size(56.dp).shadow(14.dp, CircleShape, ambientColor = Nova.violet, spotColor = Nova.violet).clip(CircleShape).background(Nova.grad), contentAlignment = Alignment.Center) { Ico("plus", Color.White, 26.dp) }
+                    if (sc == Screen.ADD) Box(Modifier.offset(y = (-18).dp).size(56.dp).shadow(14.dp, CircleShape, ambientColor = Nova.violet, spotColor = Nova.violet).clip(CircleShape).background(Nova.grad), contentAlignment = Alignment.Center) { Ico("plus", Nova.onAccent, 26.dp) }
                     else Ico(icon, if (on) Nova.cyan else Nova.muted, 22.dp)
                     Text(sc.label, fontSize = 10.5.sp, color = if (on) Nova.text else Nova.muted, modifier = if (sc == Screen.ADD) Modifier.offset(y = (-12).dp) else Modifier.padding(top = 3.dp))
                 }
@@ -173,8 +173,8 @@ import kotlinx.coroutines.launch
     val t = m.toast ?: return
     LaunchedEffect(t.id) { delay(if (t.bad) 4500 else 2500); if (m.toast?.id == t.id) m.toast = null }
     Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 104.dp, start = 20.dp, end = 20.dp), contentAlignment = Alignment.BottomCenter) {
-        Text(t.text, fontSize = 14.sp, modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xF5141A26)).border(1.dp, if (t.bad) Nova.bad.copy(alpha = .5f) else Nova.ok.copy(alpha = .45f), RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
-            color = if (t.bad) Color(0xFFFFD0D3) else Nova.text)
+        Text(t.text, fontSize = 14.sp, modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Nova.toastBg).border(1.dp, if (t.bad) Nova.bad.copy(alpha = .5f) else Nova.ok.copy(alpha = .45f), RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
+            color = Nova.onToast)
     }
 }
 

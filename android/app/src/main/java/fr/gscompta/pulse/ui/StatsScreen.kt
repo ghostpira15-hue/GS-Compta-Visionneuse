@@ -87,7 +87,7 @@ import fr.gscompta.pulse.core.*
         val sel = if (view == View.DAY) ser.indexOfFirst { it.from == m.anchor } else pick
         BarChart(ser, if (m.compare) prevSer else null, sel, chartView) { i -> pick = if (pick == i) null else i }
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 6.dp)) {
-            Legend(Nova.blue, "CA"); Legend(Nova.copper, "Bénéfice"); if (m.compare) Legend(Color(0x40FFFFFF), "Période précédente")
+            Legend(Nova.blue, "CA"); Legend(Nova.copper, "Bénéfice"); if (m.compare) Legend(Nova.ghost, "Période précédente")
         }
         val pt = pick?.let { ser.getOrNull(it) }
         if (pt != null && view != View.DAY) {
@@ -138,7 +138,7 @@ import fr.gscompta.pulse.core.*
         val max = maxOf(1L, cur.products.firstOrNull()?.revenue ?: 1L)
         cur.products.forEach { x ->
             Row(Modifier.fillMaxWidth().padding(top = 6.dp)) { Text(m.product(x.productId).name, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, modifier = Modifier.weight(1f)); Text("${eur(x.revenue)} · marge ${eur(x.margin)}", fontSize = 13.sp) }
-            Box(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp).height(8.dp).clip(RoundedCornerShape(5.dp)).background(Color(0x0FFFFFFF))) {
+            Box(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp).height(8.dp).clip(RoundedCornerShape(5.dp)).background(Nova.track)) {
                 Box(Modifier.fillMaxWidth((x.revenue.coerceAtLeast(0).toFloat() / max)).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(Brush.horizontalGradient(listOf(Nova.blue, Nova.violet))))
                 Box(Modifier.fillMaxWidth((x.margin.coerceAtLeast(0).toFloat() / max)).height(3.dp).align(Alignment.BottomStart).background(Nova.copper))
             }
@@ -158,17 +158,17 @@ import fr.gscompta.pulse.core.*
         Canvas(Modifier.fillMaxWidth().height(170.dp).pointerInput(n) { detectTapGestures { o -> onPick(((o.x / size.width) * n).toInt().coerceIn(0, n - 1)) } }) {
             val h = size.height - 6f; val bw = size.width / n
             fun y(v: Float) = 6f + (h - 6f) * (1 - (v - min) / (max - min))
-            listOf(0f, .5f, 1f).forEach { t -> val yy = y(min + (max - min) * t); drawLine(Color(0x0FFFFFFF), Offset(0f, yy), Offset(size.width, yy), 1f) }
+            listOf(0f, .5f, 1f).forEach { t -> val yy = y(min + (max - min) * t); drawLine(Nova.track, Offset(0f, yy), Offset(size.width, yy), 1f) }
             ser.forEachIndexed { i, b ->
                 val cx = i * bw + bw / 2; val w = maxOf(2f, bw * .62f)
-                prev?.getOrNull(i)?.let { p -> val top = y(maxOf(0f, p.revenue.toFloat())); drawRoundRect(Color(0x1FFFFFFF), Offset(cx - w / 2 - 2, top), Size(w, kotlin.math.abs(y(0f) - top)), CornerRadius(3f)) }
+                prev?.getOrNull(i)?.let { p -> val top = y(maxOf(0f, p.revenue.toFloat())); drawRoundRect(Nova.ghost, Offset(cx - w / 2 - 2, top), Size(w, kotlin.math.abs(y(0f) - top)), CornerRadius(3f)) }
                 val top = y(maxOf(0f, b.revenue.toFloat()))
-                drawRoundRect(Brush.verticalGradient(listOf(Color(0xFF7AA2FF), Nova.violet)), Offset(cx - w / 2 + if (prev != null) 2 else 0, top), Size(w, kotlin.math.abs(y(b.revenue.toFloat()) - y(0f))), CornerRadius(3f), alpha = if (sel == null || sel == i) 1f else .35f)
+                drawRoundRect(Brush.verticalGradient(listOf(Nova.blue, Nova.violet)), Offset(cx - w / 2 + if (prev != null) 2 else 0, top), Size(w, kotlin.math.abs(y(b.revenue.toFloat()) - y(0f))), CornerRadius(3f), alpha = if (sel == null || sel == i) 1f else .35f)
             }
             val path = Path(); ser.forEachIndexed { i, b -> val x = i * bw + bw / 2; val yy = y(b.profit.toFloat()); if (i == 0) path.moveTo(x, yy) else path.lineTo(x, yy) }
             drawPath(path, Nova.copper, style = Stroke(4f, cap = StrokeCap.Round))
             ser.forEachIndexed { i, b -> drawCircle(Nova.copper, if (sel == i) 9f else 5f, Offset(i * bw + bw / 2, y(b.profit.toFloat()))) }
-            drawLine(Color(0x33FFFFFF), Offset(0f, y(0f)), Offset(size.width, y(0f)), 1.5f)
+            drawLine(Nova.ghost, Offset(0f, y(0f)), Offset(size.width, y(0f)), 1.5f)
         }
         Row(Modifier.fillMaxWidth()) {
             ser.forEachIndexed { i, b ->

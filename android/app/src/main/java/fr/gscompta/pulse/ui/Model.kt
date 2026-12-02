@@ -24,6 +24,9 @@ interface Platform {
     fun wipe()
     fun exportBackup(state: State, passphrase: String) {}
     fun importBackup(passphrase: String, onResult: (State?, String?) -> Unit) { onResult(null, "Import indisponible sur cette plateforme.") }
+    /** Thème d’affichage : préférence non sensible, lisible avant le déverrouillage. */
+    fun loadTheme(): String = "graphite"
+    fun saveTheme(id: String) {}
 }
 
 enum class Screen(val label: String, val tab: Boolean) {
@@ -55,6 +58,8 @@ data class Ask(
 data class Toast(val text: String, val bad: Boolean = false, val id: Long = System.nanoTime())
 
 class AppModel(val platform: Platform) {
+    init { Nova.palette = Palettes.byId(platform.loadTheme()) }
+    fun setTheme(id: String) { Nova.palette = Palettes.byId(id); platform.saveTheme(id) }
     var state by mutableStateOf<State?>(null)
     var screen by mutableStateOf(Screen.HOME)
     val sheets = mutableStateListOf<Sheet>()

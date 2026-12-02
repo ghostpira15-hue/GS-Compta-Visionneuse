@@ -136,7 +136,7 @@ fun ic(name: String): ImageVector = iconCache.getOrPut(name) {
         .border(1.dp, if (on) Nova.violet.copy(alpha = .6f) else Nova.edge, shape).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp))
 }
 @Composable fun Seg(options: List<String>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0x59000000)).border(1.dp, Nova.edge, RoundedCornerShape(14.dp)).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Nova.field).border(1.dp, Nova.edge, RoundedCornerShape(14.dp)).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         options.forEachIndexed { i, o ->
             val on = i == selected
             Text(o, fontSize = 13.sp, textAlign = TextAlign.Center, color = if (on) Nova.text else Nova.muted, maxLines = 1,
@@ -156,7 +156,7 @@ fun payColor(p: PayState) = when (p) { PayState.PAID -> Nova.ok; PayState.PARTIA
         Text(k, color = if (total) Nova.text else Nova.muted, fontSize = if (total) 16.sp else 14.sp, fontWeight = if (total) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f).padding(end = 10.dp))
         Text(v, fontWeight = FontWeight.Bold, fontSize = if (total) 16.sp else 14.sp, color = vColor, textAlign = TextAlign.End)
     }
-    if (!total) HorizontalDivider(color = Color(0x0DFFFFFF))
+    if (!total) HorizontalDivider(color = Nova.divider)
 }
 @Composable fun Banner(text: String, icon: String = "info", tone: Color = Nova.blue, onClick: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(tone.copy(alpha = .1f)).border(1.dp, tone.copy(alpha = .3f), RoundedCornerShape(14.dp))
@@ -166,8 +166,8 @@ fun payColor(p: PayState) = when (p) { PayState.PAID -> Nova.ok; PayState.PARTIA
 }
 @Composable fun Btn(text: String, modifier: Modifier = Modifier, primary: Boolean = false, danger: Boolean = false, icon: String? = null, enabled: Boolean = true, onClick: () -> Unit) {
     val content: @Composable RowScope.() -> Unit = {
-        if (icon != null) { Ico(icon, if (primary) Color.White else if (danger) Nova.bad else Nova.text, 18.dp); Spacer(Modifier.width(8.dp)) }
-        Text(text, fontWeight = FontWeight.SemiBold, color = if (primary) Color.White else if (danger) Nova.bad else Nova.text, maxLines = 1)
+        if (icon != null) { Ico(icon, if (primary) Nova.onAccent else if (danger) Nova.bad else Nova.text, 18.dp); Spacer(Modifier.width(8.dp)) }
+        Text(text, fontWeight = FontWeight.SemiBold, color = if (primary) Nova.onAccent else if (danger) Nova.bad else Nova.text, maxLines = 1)
     }
     if (primary) Button(onClick, modifier.height(48.dp).clip(RoundedCornerShape(14.dp)).background(Nova.grad), enabled = enabled, shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent), content = content)
@@ -180,13 +180,13 @@ fun payColor(p: PayState) = when (p) { PayState.PAID -> Nova.ok; PayState.PARTIA
         placeholder = placeholder?.let { { Text(it, color = Nova.faint) } },
         keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else if (numeric) KeyboardType.Decimal else KeyboardType.Text),
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None, shape = RoundedCornerShape(13.dp),
-        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Nova.violet, unfocusedBorderColor = Nova.edge2, focusedContainerColor = Color(0x59000000), unfocusedContainerColor = Color(0x59000000)))
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Nova.violet, unfocusedBorderColor = Nova.edge2, focusedContainerColor = Nova.field, unfocusedContainerColor = Nova.field))
 }
 /** Liste déroulante simple (identique Android et bureau). */
 @Composable fun <T> Picker(label: String, options: List<Pair<T, String>>, selected: T?, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box(modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(Color(0x59000000)).border(1.dp, Nova.edge2, RoundedCornerShape(13.dp)).clickable { open = true }.padding(horizontal = 14.dp, vertical = 9.dp)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(Nova.field).border(1.dp, Nova.edge2, RoundedCornerShape(13.dp)).clickable { open = true }.padding(horizontal = 14.dp, vertical = 9.dp)) {
             Text(label, fontSize = 11.sp, color = Nova.muted)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(options.firstOrNull { it.first == selected }?.second ?: "— Choisir —", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -200,14 +200,16 @@ fun payColor(p: PayState) = when (p) { PayState.PAID -> Nova.ok; PayState.PARTIA
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(Nova.blue.copy(alpha = .08f)).border(1.dp, Nova.blue.copy(alpha = .3f), RoundedCornerShape(14.dp))
         .clickable { onChange(!checked) }.padding(12.dp), verticalAlignment = Alignment.Top) {
         Box(Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(if (checked) Nova.grad else SolidColor(Color.Transparent)).border(1.5.dp, if (checked) Color.Transparent else Nova.edge2, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
-            if (checked) Ico("check", Color.White, 14.dp)
+            if (checked) Ico("check", Nova.onAccent, 14.dp)
         }
         Spacer(Modifier.width(10.dp)); Text(text, fontSize = 13.5.sp)
     }
 }
 /** Ligne de liste : icône à gauche, titre + sous-titres, valeurs à droite. */
 @Composable fun ListRow(icon: String, iconTint: Color, title: String, subs: List<String>, rightTop: String? = null, right: String? = null, rightColor: Color = Nova.text,
-                        badge: (@Composable () -> Unit)? = null, struck: Boolean = false, onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
+                        badge: (@Composable () -> Unit)? = null, struck: Boolean = false, trailing: (@Composable () -> Unit)? = null,
+                        // onClick en DERNIER : un lambda final ouvre la fiche au toucher (et non à l’affichage).
+                        onClick: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(horizontal = 6.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Nova.glass2).border(1.dp, Nova.edge, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Ico(icon, iconTint, 18.dp) }
         Spacer(Modifier.width(11.dp))
@@ -229,7 +231,7 @@ fun payColor(p: PayState) = when (p) { PayState.PAID -> Nova.ok; PayState.PARTIA
     val tintA = lerpHue(Nova.blue, hue); val tintB = lerpHue(Nova.violet, hue)
     Box(modifier.size(size).clip(CircleShape).let { if (onClick != null) it.clickable(onClick = onClick) else it }.drawBehind {
         val r = this.size.minDimension / 2; val c = center
-        drawCircle(Brush.radialGradient(listOf(tintA.copy(alpha = .30f), tintB.copy(alpha = .45f), Color(0xE6141228)), c, r), r)
+        drawCircle(Brush.radialGradient(listOf(tintA.copy(alpha = .30f), tintB.copy(alpha = .45f), Nova.sphereCore), c, r), r)
         drawCircle(Brush.radialGradient(listOf(Nova.copper.copy(alpha = .55f), Color.Transparent), Offset(c.x + r * .4f, c.y + r * .7f), r * .9f), r)
         rotate(spin) { drawCircle(Brush.sweepGradient(listOf(Color.Transparent, Nova.cyan.copy(alpha = .18f), Color.Transparent, Nova.copper.copy(alpha = .2f), Color.Transparent, Nova.violet.copy(alpha = .22f), Color.Transparent), c), r) }
         drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = .55f), Color.White.copy(alpha = .08f), Color.Transparent), Offset(c.x - r * .36f, c.y - r * .48f), r * .75f), r)
