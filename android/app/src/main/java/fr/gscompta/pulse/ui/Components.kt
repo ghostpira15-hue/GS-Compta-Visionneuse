@@ -109,7 +109,7 @@ fun ic(name: String): ImageVector = iconCache.getOrPut(name) {
             if (dot != null) Box(Modifier.size(8.dp).clip(CircleShape).background(dot)).also { Spacer(Modifier.width(6.dp)) }
             Text(label, fontSize = 11.5.sp, color = Nova.muted, maxLines = 2, modifier = Modifier.padding(start = if (dot != null) 6.dp else 0.dp))
         }
-        Text(value, fontSize = if (big) 22.sp else 18.sp, fontWeight = FontWeight.Bold, color = valueColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+        Text(value, fontSize = if (big) 22.sp else 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = NovaFonts.mono, color = valueColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
         if (foot != null) Text(foot, fontSize = 11.5.sp, color = footColor, maxLines = 2, modifier = Modifier.padding(top = 2.dp))
     }
 }
@@ -154,7 +154,7 @@ fun payColor(p: PayState) = when (p) { PayState.PAID -> Nova.ok; PayState.PARTIA
 @Composable fun KV(k: String, v: String, total: Boolean = false, vColor: Color = Nova.text) {
     Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text(k, color = if (total) Nova.text else Nova.muted, fontSize = if (total) 16.sp else 14.sp, fontWeight = if (total) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f).padding(end = 10.dp))
-        Text(v, fontWeight = FontWeight.Bold, fontSize = if (total) 16.sp else 14.sp, color = vColor, textAlign = TextAlign.End)
+        Text(v, fontWeight = FontWeight.SemiBold, fontFamily = if ('€' in v) NovaFonts.mono else null, fontSize = if (total) 16.sp else 14.sp, color = vColor, textAlign = TextAlign.End)
     }
     if (!total) HorizontalDivider(color = Nova.divider)
 }
@@ -219,26 +219,11 @@ fun payColor(p: PayState) = when (p) { PayState.PAID -> Nova.ok; PayState.PARTIA
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (rightTop != null) Text(rightTop, fontSize = 12.sp, color = Nova.muted)
-            if (right != null) Text(right, fontWeight = FontWeight.Bold, color = rightColor, textDecoration = if (struck) TextDecoration.LineThrough else null)
+            if (right != null) Text(right, fontWeight = FontWeight.SemiBold, fontFamily = if ('€' in right) NovaFonts.mono else null, color = rightColor, textDecoration = if (struck) TextDecoration.LineThrough else null)
             badge?.invoke(); trailing?.invoke()
         }
     }
 }
-
-// ---------- sphère de verre (reflets animés bleu-violet-cuivre) ----------
-@Composable fun Sphere(size: Dp, modifier: Modifier = Modifier, hue: Float = 0f, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val spin by rememberInfiniteTransition(label = "spin").animateFloat(0f, 360f, infiniteRepeatable(tween(14000, easing = LinearEasing), RepeatMode.Restart), label = "a")
-    val tintA = lerpHue(Nova.blue, hue); val tintB = lerpHue(Nova.violet, hue)
-    Box(modifier.size(size).clip(CircleShape).let { if (onClick != null) it.clickable(onClick = onClick) else it }.drawBehind {
-        val r = this.size.minDimension / 2; val c = center
-        drawCircle(Brush.radialGradient(listOf(tintA.copy(alpha = .30f), tintB.copy(alpha = .45f), Nova.sphereCore), c, r), r)
-        drawCircle(Brush.radialGradient(listOf(Nova.copper.copy(alpha = .55f), Color.Transparent), Offset(c.x + r * .4f, c.y + r * .7f), r * .9f), r)
-        rotate(spin) { drawCircle(Brush.sweepGradient(listOf(Color.Transparent, Nova.cyan.copy(alpha = .18f), Color.Transparent, Nova.copper.copy(alpha = .2f), Color.Transparent, Nova.violet.copy(alpha = .22f), Color.Transparent), c), r) }
-        drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = .55f), Color.White.copy(alpha = .08f), Color.Transparent), Offset(c.x - r * .36f, c.y - r * .48f), r * .75f), r)
-        drawCircle(Color.White.copy(alpha = .22f), r - 1f, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5f))
-    }, contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(10.dp), content = content) }
-}
-private fun lerpHue(c: Color, shift: Float): Color = if (shift == 0f) c else androidx.compose.ui.graphics.lerp(c, if (shift > 0) Nova.copper else Nova.cyan, kotlin.math.abs(shift))
 
 @Composable fun Empty(text: String) = Text(text, color = Nova.muted, textAlign = TextAlign.Center, fontSize = 13.5.sp, modifier = Modifier.fillMaxWidth().padding(24.dp))
 @Composable fun Dot(c: Color) = Box(Modifier.size(8.dp).clip(CircleShape).background(c))

@@ -25,8 +25,10 @@ interface Platform {
     fun exportBackup(state: State, passphrase: String) {}
     fun importBackup(passphrase: String, onResult: (State?, String?) -> Unit) { onResult(null, "Import indisponible sur cette plateforme.") }
     /** Thème d’affichage : préférence non sensible, lisible avant le déverrouillage. */
-    fun loadTheme(): String = "graphite"
+    fun loadTheme(): String = "porcelaine"
     fun saveTheme(id: String) {}
+    fun loadAutoNight(): Boolean = true
+    fun saveAutoNight(on: Boolean) {}
 }
 
 enum class Screen(val label: String, val tab: Boolean) {
@@ -58,8 +60,11 @@ data class Ask(
 data class Toast(val text: String, val bad: Boolean = false, val id: Long = System.nanoTime())
 
 class AppModel(val platform: Platform) {
-    init { Nova.palette = Palettes.byId(platform.loadTheme()) }
-    fun setTheme(id: String) { Nova.palette = Palettes.byId(id); platform.saveTheme(id) }
+    /** Variante choisie (jour) et bascule automatique en « Nuit » avec le mode sombre du téléphone. */
+    var themeId by mutableStateOf(platform.loadTheme())
+    var autoNight by mutableStateOf(platform.loadAutoNight())
+    fun changeTheme(id: String) { themeId = id; platform.saveTheme(id) }
+    fun changeAutoNight(on: Boolean) { autoNight = on; platform.saveAutoNight(on) }
     var state by mutableStateOf<State?>(null)
     var screen by mutableStateOf(Screen.HOME)
     val sheets = mutableStateListOf<Sheet>()

@@ -289,8 +289,8 @@ private fun cancelPaymentFlow(m: AppModel, p: Payment, a: Allocation) {
     val st = m.s.settings
     var date by remember { mutableStateOf(st.openingDate) }; var cash by remember { mutableStateOf(money(st.openingCash)) }; var bank by remember { mutableStateOf(money(st.openingBank)) }
     var lock by remember { mutableStateOf(st.autoLockMin.toString()) }; var neg by remember { mutableStateOf(st.allowNegativeStock) }; var shots by remember { mutableStateOf(st.allowScreenshots) }
-    Text("Thème d’affichage", fontSize = 12.sp, color = Nova.muted)
-    Seg(Palettes.ALL.map { it.name }, Palettes.ALL.indexOf(Nova.palette), Modifier.padding(top = 6.dp, bottom = 10.dp)) { m.setTheme(Palettes.ALL[it].id) }
+    Picker("Thème d’affichage", Palettes.ALL.map { it.id to it.name }, m.themeId) { m.changeTheme(it) }
+    Check("Passer en « Nuit » automatiquement quand le téléphone est en mode sombre", m.autoNight) { m.changeAutoNight(it) }
     Field("Date d’ouverture (AAAA-MM-JJ)", date) { date = it }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Field("Espèces à l’ouverture (€)", cash, Modifier.weight(1f), numeric = true) { cash = it }; Field("Comptes à l’ouverture (€)", bank, Modifier.weight(1f), numeric = true) { bank = it } }
     Field("Verrouillage automatique (minutes)", lock, numeric = true) { lock = it }

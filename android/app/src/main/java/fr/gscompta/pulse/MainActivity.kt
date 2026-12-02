@@ -12,7 +12,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import fr.gscompta.pulse.core.State
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
 import fr.gscompta.pulse.ui.AppModel
+import fr.gscompta.pulse.ui.NovaFonts
 import fr.gscompta.pulse.ui.Platform
 import fr.gscompta.pulse.ui.PulseApp
 import fr.gscompta.pulse.ui.Screen
@@ -54,7 +60,9 @@ class MainActivity : ComponentActivity() {
         override fun lock() = vault.lock()
         override fun setSecureScreen(secure: Boolean) = this@MainActivity.secure(secure)
         override fun wipe() = vault.wipe()
-        override fun loadTheme(): String = getSharedPreferences("pulselock.ui", MODE_PRIVATE).getString("theme", "graphite") ?: "graphite"
+        override fun loadTheme(): String = getSharedPreferences("pulselock.ui", MODE_PRIVATE).getString("theme", "porcelaine") ?: "porcelaine"
+        override fun loadAutoNight(): Boolean = getSharedPreferences("pulselock.ui", MODE_PRIVATE).getBoolean("autoNight", true)
+        override fun saveAutoNight(on: Boolean) { getSharedPreferences("pulselock.ui", MODE_PRIVATE).edit().putBoolean("autoNight", on).apply() }
         override fun saveTheme(id: String) { getSharedPreferences("pulselock.ui", MODE_PRIVATE).edit().putString("theme", id).apply() }
         override fun exportBackup(state: State, passphrase: String) {
             lifecycleScope.launch {
@@ -71,12 +79,23 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         secure(true) // captures d’écran et aperçu des tâches masqués par défaut
         enableEdgeToEdge()
+        loadFonts()
         vault = AndroidVault(applicationContext)
         model = AppModel(platform)
         setContent {
             BackHandler(enabled = model.ask != null || model.sheets.isNotEmpty() || model.drawerOpen || (model.state != null && model.screen != Screen.HOME)) { model.back() }
             PulseApp(model)
         }
+    }
+
+    /** Polices intégrées (licence SIL OFL, textes dans assets/licences) : Plus Jakarta Sans, IBM Plex Mono, Instrument Serif. */
+    @OptIn(ExperimentalTextApi::class)
+    private fun loadFonts() {
+        NovaFonts.sans = FontFamily(listOf(400, 500, 600, 700, 800).map { w ->
+            Font(R.font.plus_jakarta_sans, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w))) })
+        NovaFonts.mono = FontFamily(Font(R.font.ibm_plex_mono_medium, FontWeight.Normal), Font(R.font.ibm_plex_mono_medium, FontWeight.Medium),
+            Font(R.font.ibm_plex_mono_semibold, FontWeight.SemiBold), Font(R.font.ibm_plex_mono_semibold, FontWeight.Bold))
+        NovaFonts.serif = FontFamily(Font(R.font.instrument_serif, FontWeight.Normal))
     }
 
     private fun secure(on: Boolean) {

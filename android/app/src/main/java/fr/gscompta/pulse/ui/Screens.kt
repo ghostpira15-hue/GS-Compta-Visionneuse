@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,26 +54,44 @@ fun AppModel.qtySummary(o: Order) = if (o.lines.size == 1) fmtQty(o.lines[0].qty
 @Composable fun HomeScreen(m: AppModel) {
     val t = m.today(); val A = m.a; val b = m.s.balancesAt(t, A.M); val R = m.s.receivables(); val F = m.s.payables()
     val stockValue = A.stock.sumOf { it.value }; val d = A.dayDetail(t); val low = A.stock.filter { it.low }
-    H1("Bonjour", longDate(t) + " " + t.take(4))
-    BoxWithConstraints(Modifier.fillMaxWidth().height(360.dp)) {
-        val w = maxWidth
-        Sphere(186.dp, Modifier.align(Alignment.Center).offset(y = (-6).dp)) {
-            Text("ESPÈCES DISPONIBLES", fontSize = 10.5.sp, letterSpacing = 1.6.sp, color = Nova.onSphere)
-            Text(eur(b.cash), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 3.dp))
-            Text("Aujourd’hui : +${eur(d.cashIn)} / −${eur(d.cashOut)}", fontSize = 10.5.sp, color = Nova.onSphereMuted, textAlign = TextAlign.Center)
-        }
-        Sphere(106.dp, Modifier.align(Alignment.TopStart), hue = -.2f, onClick = { m.go(Screen.CLIENTS) }) { SatText("Créances\nclients", eur(R.net)) }
-        Sphere(106.dp, Modifier.align(Alignment.TopEnd), hue = .3f, onClick = { m.go(Screen.SUPPLIERS) }) { SatText("Dettes\nfournisseurs", eur(F.debt)) }
-        Sphere(106.dp, Modifier.align(Alignment.BottomCenter), onClick = { m.go(Screen.STOCKS) }) { SatText("Stock\nau coût", eur(stockValue)) }
-        if (w < 0.dp) Spacer(Modifier)
+    // En-tête
+    Column(Modifier.padding(top = 4.dp, bottom = 14.dp)) {
+        Text(longDate(t) + " " + t.take(4), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Nova.muted)
+        Text("Bonjour", style = androidx.compose.material3.MaterialTheme.typography.headlineMedium)
     }
-    if (b.showTotal) Banner("Trésorerie totale ${eur(b.total)} (espèces ${eur(b.cash)} + comptes ${eur(b.bank)}).", "wallet") { m.go(Screen.TREASURY) }
-    Gap()
+    // Carte de solde en relief
+    val heroShape = RoundedCornerShape(28.dp)
+    Column(Modifier.fillMaxWidth().relief(heroShape, Nova.hero, 14.dp, Nova.p.heroBorder).clickable { m.go(Screen.TREASURY) }.padding(20.dp)) {
+        Text("ESPÈCES DISPONIBLES", fontSize = 11.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold, color = Nova.heroSub)
+        Text(eur(b.cash), fontFamily = if (Nova.p.serifDisplay) NovaFonts.serif else NovaFonts.mono, fontSize = if (Nova.p.serifDisplay) 42.sp else 35.sp,
+            fontWeight = FontWeight.SemiBold, color = Nova.heroInk, letterSpacing = (-0.5).sp, modifier = Modifier.padding(vertical = 4.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HeroPill("+" + eur(d.cashIn), true); HeroPill("−" + eur(d.cashOut), false)
+            if (b.showTotal) HeroPill("Total " + eur(b.total), null)
+        }
+    }
+    Gap(20.dp)
+    // Tuiles en relief (style icônes d’app)
+    val tiles = listOf(
+        Triple("Journal", "journal", "${m.s.orders.count { !it.deleted && it.date == t }} cmd.") to { m.go(Screen.JOURNAL) },
+        Triple("Stocks", "box", eur(stockValue)) to { m.go(Screen.STOCKS) },
+        Triple("Stats", "chart", eur(d.revenue)) to { m.statsView = View.DAY; m.anchor = t; m.go(Screen.STATS) },
+        Triple("Créances", "users", eur(R.net)) to { m.go(Screen.CLIENTS) },
+        Triple("Dettes", "truck", eur(F.debt)) to { m.go(Screen.SUPPLIERS) },
+        Triple("Caisse", "wallet", eur(b.total)) to { m.go(Screen.TREASURY) })
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        tiles.chunked(3).forEachIndexed { row, chunk ->
+            Row(Modifier.fillMaxWidth()) {
+                chunk.forEachIndexed { k, (info, go) -> AppTile(info.first, info.second, info.third, row * 3 + k, Modifier.weight(1f), go) }
+            }
+        }
+    }
+    Gap(12.dp)
     Grid(2, listOf(
-        { md -> Kpi("CA du jour", eur(d.revenue), "${d.stats.orders} vente(s) livrée(s)", md) { m.statsView = View.DAY; m.anchor = t; m.go(Screen.STATS) } },
-        { md -> Kpi("Bénéfice du jour", eur(d.profit), "après coût d’achat et dépenses", md, if (d.profit < 0) Nova.bad else Nova.text) { m.statsView = View.DAY; m.anchor = t; m.go(Screen.STATS) } },
-        { md -> Kpi("En attente", "${R.pendingCount}", "${eur(R.pendingAmount)} à livrer", md) { m.journalFilter = 1; m.go(Screen.JOURNAL) } },
-        { md -> Kpi("Alertes stock", "${low.size}", if (low.isEmpty()) "Aucune rupture prévue" else low.take(2).joinToString { it.product.name }, md, if (low.isEmpty()) Nova.text else Nova.warn) { m.go(Screen.STOCKS) } }
+        { md -> Kpi("Bénéfice du jour", eur(d.profit), "après coût d’achat et dépenses", md, if (d.profit < 0) Nova.bad else Nova.ok) { m.statsView = View.DAY; m.anchor = t; m.go(Screen.STATS) } },
+        { md -> Kpi(if (low.isEmpty()) "En attente" else "Alertes stock", if (low.isEmpty()) "${R.pendingCount}" else "${low.size}",
+            if (low.isEmpty()) "${eur(R.pendingAmount)} à livrer" else low.take(2).joinToString { it.product.name }, md, if (low.isEmpty()) Nova.text else Nova.warn) {
+            if (low.isEmpty()) { m.journalFilter = 1; m.go(Screen.JOURNAL) } else m.go(Screen.STOCKS) } }
     ))
     H2("Journal du jour", "Tout voir") { m.go(Screen.JOURNAL) }
     val todays = m.s.orders.filter { !it.deleted && (it.date == t || it.deliveredDate == t) }.sortedByDescending { it.seq }
@@ -81,9 +100,17 @@ fun AppModel.qtySummary(o: Order) = if (o.lines.size == 1) fmtQty(o.lines[0].qty
         todays.forEach { OrderRow(m, it) }
     }
 }
-@Composable private fun SatText(l: String, v: String) {
-    Text(l, fontSize = 10.sp, color = Nova.onSphere, textAlign = TextAlign.Center, lineHeight = 12.sp)
-    Text(v, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 3.dp), maxLines = 1)
+@Composable private fun HeroPill(text: String, plus: Boolean?) =
+    Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Nova.heroInk, modifier = Modifier.clip(RoundedCornerShape(50))
+        .background(if (plus == false) Color.Black.copy(alpha = .14f) else Color.White.copy(alpha = .18f)).padding(horizontal = 10.dp, vertical = 4.dp))
+
+/** Tuile carrée en relief, dégradé propre à chaque rubrique, libellé et valeur dessous. */
+@Composable fun AppTile(label: String, icon: String, value: String, index: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = label, onClick = onClick).padding(vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(76.dp).relief(RoundedCornerShape(22.dp), Nova.tile(index), 10.dp), contentAlignment = Alignment.Center) { Ico(icon, Nova.onTile, 30.dp) }
+        Text(label, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 7.dp))
+        Text(value, fontSize = 12.sp, fontFamily = NovaFonts.mono, color = Nova.muted, maxLines = 1)
+    }
 }
 
 // ===== JOURNAL =====

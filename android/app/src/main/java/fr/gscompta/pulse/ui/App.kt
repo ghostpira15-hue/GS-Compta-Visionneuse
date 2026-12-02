@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -60,8 +61,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Racine de l’application : verrou PulseLock, puis navigation native (barre basse + tiroir + feuilles). */
-@Composable fun PulseApp(m: AppModel) = NovaTheme {
-    Box(Modifier.fillMaxSize().background(Nova.bg0).background(Nova.backdrop)) {
+@Composable fun PulseApp(m: AppModel) {
+    // Thème effectif : variante de jour choisie, ou « Nuit » si le téléphone est en mode sombre et que l’option est active.
+    val eff = if (m.autoNight && androidx.compose.foundation.isSystemInDarkTheme()) Palettes.NUIT else Palettes.byId(m.themeId)
+    if (Nova.palette != eff) Nova.palette = eff
+    NovaTheme { PulseRoot(m) }
+}
+@Composable private fun PulseRoot(m: AppModel) {
+    Box(Modifier.fillMaxSize().background(Nova.bg0)) {
         if (m.state == null) LockScreen(m) else MainShell(m)
         AskDialog(m)
         ToastHost(m)
@@ -104,19 +111,22 @@ import kotlinx.coroutines.launch
     }
 }
 @Composable fun IconBtn(icon: String, desc: String, onClick: () -> Unit) =
-    Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Nova.glass).border(1.dp, Nova.edge, RoundedCornerShape(14.dp)).clickable(onClickLabel = desc, onClick = onClick), contentAlignment = Alignment.Center) { Ico(icon) }
+    Box(Modifier.size(44.dp).relief(RoundedCornerShape(14.dp), SolidColor(Nova.card), 4.dp, Nova.edge).clickable(onClickLabel = desc, onClick = onClick), contentAlignment = Alignment.Center) { Ico(icon, Nova.text) }
 
+/** Barre d’onglets flottante en relief : onglet actif = pastille couleur du solde, « Ajouter » = tuile colorée. */
 @Composable private fun BottomBar(m: AppModel, modifier: Modifier) {
     val tabs = listOf(Screen.HOME to "home", Screen.JOURNAL to "journal", Screen.ADD to "plus", Screen.STOCKS to "box", Screen.STATS to "chart")
-    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(22.dp)).background(Nova.bar).border(1.dp, Nova.edge, RoundedCornerShape(22.dp)).padding(vertical = 6.dp),
-            verticalAlignment = Alignment.Bottom) {
+    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp)) {
+        Row(Modifier.fillMaxWidth().height(72.dp).relief(RoundedCornerShape(26.dp), SolidColor(Nova.card), 14.dp, Nova.edge, inner = false),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceAround) {
             tabs.forEach { (sc, icon) ->
                 val on = m.screen == sc
-                Column(Modifier.weight(1f).clickable { m.go(sc) }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (sc == Screen.ADD) Box(Modifier.offset(y = (-18).dp).size(56.dp).shadow(14.dp, CircleShape, ambientColor = Nova.violet, spotColor = Nova.violet).clip(CircleShape).background(Nova.grad), contentAlignment = Alignment.Center) { Ico("plus", Nova.onAccent, 26.dp) }
-                    else Ico(icon, if (on) Nova.cyan else Nova.muted, 22.dp)
-                    Text(sc.label, fontSize = 10.5.sp, color = if (on) Nova.text else Nova.muted, modifier = if (sc == Screen.ADD) Modifier.offset(y = (-12).dp) else Modifier.padding(top = 3.dp))
+                val shape = RoundedCornerShape(16.dp)
+                val mod = Modifier.size(52.dp).let {
+                    when { sc == Screen.ADD -> it.relief(shape, Nova.tile(1), 6.dp); on -> it.relief(shape, Nova.hero, 6.dp); else -> it.clip(shape) }
+                }.clickable(onClickLabel = sc.label) { m.go(sc) }
+                Box(mod, contentAlignment = Alignment.Center) {
+                    Ico(icon, when { sc == Screen.ADD -> Nova.onTile; on -> Nova.heroInk; else -> Nova.muted }, if (sc == Screen.ADD) 26.dp else 23.dp)
                 }
             }
         }
@@ -187,7 +197,7 @@ import kotlinx.coroutines.launch
     var msg by remember { mutableStateOf<String?>(null) }; var busy by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Spacer(Modifier.height(40.dp))
-        Sphere(132.dp) { Ico("lock", Color.White, 46.dp) }
+        Box(Modifier.size(112.dp).relief(RoundedCornerShape(32.dp), Nova.hero, 16.dp, Nova.p.heroBorder), contentAlignment = Alignment.Center) { Ico("lock", Nova.heroInk, 46.dp) }
         Spacer(Modifier.height(18.dp))
         Text(when (mode) { 0 -> "GS Compta PulseLock"; 1 -> "Créez votre coffre"; else -> "Déverrouiller" }, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text(when (mode) { 0 -> "Comptabilité de terrain, 100 % locale et chiffrée. Aucune donnée ne quitte cet appareil."

@@ -41,8 +41,9 @@ fun main(args: Array<String>) {
     shot(m, out, "01-bienvenue")
     m.state = demoState(day)
     shot(m, out, "02-accueil", 1250)
-    for (t in listOf("onyx", "porcelaine")) { m.setTheme(t); shot(m, out, "02-accueil-$t", 1250); m.go(Screen.JOURNAL); shot(m, out, "03-journal-$t"); m.go(Screen.HOME) }
-    m.setTheme("graphite")
+    m.changeAutoNight(false)
+    for (t in listOf("ivoire", "celadon", "sevres", "nuit")) { m.changeTheme(t); shot(m, out, "02-accueil-$t", 1250); m.go(Screen.JOURNAL); shot(m, out, "03-journal-$t"); m.go(Screen.HOME) }
+    m.changeTheme("porcelaine")
     m.go(Screen.CLIENTS)
     checks += "Ouvrir une page à fiches n’ouvre aucune fiche automatiquement" to run { shot(m, out, "11b-clients-sans-fiche"); m.sheets.isEmpty() }
     m.go(Screen.SUPPLIERS); shot(m, out, "11c-fournisseurs")
