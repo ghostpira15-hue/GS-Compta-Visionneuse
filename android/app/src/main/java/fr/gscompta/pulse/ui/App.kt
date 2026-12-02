@@ -143,7 +143,7 @@ import kotlinx.coroutines.launch
                 Text(title, fontSize = 11.sp, letterSpacing = 2.sp, color = Nova.faint, modifier = Modifier.padding(start = 12.dp, top = 18.dp, bottom = 6.dp))
                 items.forEach { (sc, icon) ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (m.screen == sc) Nova.glass2 else Color.Transparent).clickable { m.go(sc) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Ico(icon, Nova.violet); Spacer(Modifier.width(12.dp)); Text(sc.label)
+                        Box(Modifier.size(36.dp).relief(RoundedCornerShape(11.dp), Nova.tile(Screen.entries.indexOf(sc)), 4.dp), contentAlignment = Alignment.Center) { Ico(icon, Nova.onTile, 19.dp) }; Spacer(Modifier.width(12.dp)); Text(sc.label, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

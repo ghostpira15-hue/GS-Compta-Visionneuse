@@ -72,19 +72,20 @@ import fr.gscompta.pulse.core.PayState
 // ---------- icônes (tracés au trait, identiques au prototype web) ----------
 private val PATHS = mapOf(
     "home" to "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", "journal" to "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5", "plus" to "M12 5v14M5 12h14",
-    "box" to "M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10", "chart" to "M4 20V10M10 20V4M16 20v-7M22 20H2", "menu" to "M4 7h16M4 12h16M4 17h16",
+    "box" to "M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10", "chart" to "M4 20h4V10H4zM10 20h4V4h-4zM16 20h4v-7h-4z", "menu" to "M4 7h16M4 12h16M4 17h16",
     "gear" to "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 12a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.2-1.3L14.3 2h-4l-.4 2.5a7.6 7.6 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.2 1.3l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3z",
-    "lock" to "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4", "users" to "M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-2a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8",
-    "truck" to "M1 4h14v12H1zM15 9h4l3 3v4h-7M5.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "wallet" to "M3 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3zM3 6l13-3v3M16 13h2",
-    "receipt" to "M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2zM9 7h6M9 11h6M9 15h4", "trash" to "M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15", "shield" to "M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z",
+    "lock" to "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4", "users" to "M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2z",
+    "truck" to "M1 4h14v12H1zM15 9h4l3 3v4h-7zM5.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18.5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "wallet" to "M3 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3zM3 6l13-3v3M16 13h2",
+    "receipt" to "M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2zM9 7h6M9 11h6M9 15h4", "trash" to "M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15z", "shield" to "M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z",
     "check" to "M4 12l5 5L20 6", "clock" to "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2", "bag" to "M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2", "chev" to "M9 6l6 6-6 6",
     "down" to "M6 9l6 6 6-6", "left" to "M15 6l-6 6 6 6", "x" to "M6 6l12 12M18 6L6 18", "cash" to "M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
-    "info" to "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-5M12 8v.01", "download" to "M12 3v12M7 10l5 5 5-5M4 21h16", "arrows" to "M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"
+    "info" to "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-5M12 8v.01", "download" to "M4 15v6h16v-6M12 3v12M7 10l5 5 5-5", "arrows" to "M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"
 )
 private val iconCache = HashMap<String, ImageVector>()
 fun ic(name: String): ImageVector = iconCache.getOrPut(name) {
     ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
-        addPath(pathData = addPathNodes(PATHS.getValue(name)), fill = null, stroke = SolidColor(Color.White), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)
+        // Duotone : remplissage translucide (22 %) sous le trait ; la teinte de l’icône colore les deux.
+        addPath(pathData = addPathNodes(PATHS.getValue(name)), fill = SolidColor(Color.White), fillAlpha = 0.22f, stroke = SolidColor(Color.White), strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)
     }.build()
 }
 @Composable fun Ico(name: String, tint: Color = Nova.text, size: Dp = 20.dp, modifier: Modifier = Modifier) = Icon(ic(name), null, modifier.size(size), tint = tint)
@@ -211,7 +212,8 @@ fun payColor(p: PayState) = when (p) { PayState.PAID -> Nova.ok; PayState.PARTIA
                         // onClick en DERNIER : un lambda final ouvre la fiche au toucher (et non à l’affichage).
                         onClick: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(horizontal = 6.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Nova.glass2).border(1.dp, Nova.edge, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Ico(icon, iconTint, 18.dp) }
+        // Pastille en relief teintée par l’état (réglée, en attente, impayée…), pictogramme duotone de la même couleur.
+        Box(Modifier.size(40.dp).relief(RoundedCornerShape(12.dp), Brush.verticalGradient(listOf(iconTint.copy(alpha = .20f), iconTint.copy(alpha = .12f))), 2.dp, iconTint.copy(alpha = .25f)), contentAlignment = Alignment.Center) { Ico(icon, iconTint, 20.dp) }
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
             Text(title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, textDecoration = if (struck) TextDecoration.LineThrough else null, color = if (struck) Nova.muted else Nova.text)
